@@ -10,6 +10,7 @@ import {
     Package, ShoppingCart, Truck, Calculator, Wallet, ArrowLeftRight,
     TrendingUp, Shield, Database, Wrench, ChevronLeft, Bot,
     CalendarCheck, CalendarDays, UmbrellaOff, ClipboardList, UserRound,
+    Target, Star, UserPlus, ClipboardCheck,
 } from 'lucide-react';
 
 const navItems = [
@@ -87,6 +88,34 @@ const navItems = [
             { label: 'Attendance Report', href: '/payroll/attendance/report', icon: BarChart3 },
             { label: 'Reports', href: '/payroll/reports', icon: BarChart3 },
             { label: 'Manage Users', href: '/settings/users', icon: Shield, permission: 'settings.manage_users' },
+        ],
+    },
+    {
+        label: 'Performance',
+        icon: Star,
+        permission: 'payroll.view',
+        children: [
+            { label: 'Review Cycles', href: '/performance', icon: Star },
+            { label: 'Goals', href: '/performance/goals', icon: Target },
+        ],
+    },
+    {
+        label: 'Recruitment',
+        icon: UserPlus,
+        permission: 'payroll.view',
+        children: [
+            { label: 'Job Postings', href: '/recruitment/jobs', icon: Briefcase },
+        ],
+    },
+    {
+        label: 'Compliance',
+        icon: ClipboardCheck,
+        permission: 'payroll.view',
+        children: [
+            { label: 'Payroll Register', href: '/compliance?report=payroll', icon: FileText },
+            { label: 'PF Register', href: '/compliance?report=pf', icon: FileText },
+            { label: 'PT Register', href: '/compliance?report=pt', icon: FileText },
+            { label: 'Attendance Register', href: '/compliance?report=attendance', icon: CalendarCheck },
         ],
     },
     {

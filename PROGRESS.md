@@ -2,7 +2,7 @@
 
 > Laravel 13 + Inertia.js + React + Tailwind CSS + ShadCN UI  
 > Enterprise Financial Management System  
-> Last Updated: 2026-05-29 (Session 3)
+> Last Updated: 2026-05-29 (Session 5)
 
 ---
 
@@ -208,7 +208,7 @@
 | Accounting/Journal/Edit.jsx | ✅ | |
 | Accounting/Ledger/Index.jsx | ✅ | Props fixed: `account`, `entries`, `openingBalance` |
 | Accounting/Ledger/TrialBalance.jsx | ✅ | |
-| Accounting/Ledger/Reconciliation.jsx | 🔄 | Stub — no real reconciliation logic |
+| Accounting/Ledger/Reconciliation.jsx | ✅ | Select bank account, date filter, checkbox-select unreconciled txns, reconcile button updates `is_reconciled` + `last_reconciled_date` |
 
 ### Invoicing
 | Page | Status | Notes |
@@ -364,12 +364,11 @@
 
 | Item | Notes |
 |------|-------|
-| Ledger reconciliation | Page is a stub with no real bank reconciliation logic |
-| Payroll deductions | Hardcoded PF (12%) and PT (₹200) — SalaryStructure components stored but not yet used in runPayroll() |
 | Report data | P&L / Balance Sheet / Cash Flow use real journal data but no fiscal year filtering |
 | Email sending | Invoice send() exists but email templates not tested |
 | File uploads | Expense receipts stored but download requires `/storage` symlink; EmployeeDocument file_path stored but upload UI not wired |
-| HRIS migration | `2026_05_29_000001_add_core_hris_to_employees.php` must be run — `php artisan migrate` |
+| Compliance export | Currently uses window.print() — no CSV/Excel export yet |
+| Leave/attendance policy engine | Leave encashment, carry-forward rules, auto-approve not yet implemented |
 
 ---
 
@@ -404,7 +403,49 @@
 | AttendanceController.report() | ✅ | Now passes `employees` list and works without `employee_id` |
 | Sidebar | ✅ | Added "Leave Balance" and "Attendance Report" nav items |
 
-Remaining future HR slices: attendance/leave policy engine, payroll component engine, performance management, recruitment, compliance reporting.
+Remaining future HR slices: attendance/leave policy engine.
+
+### Employee Self-Service Portal & Bug Fixes (Session 4)
+
+| Area | Status | Detail |
+|------|--------|--------|
+| Employee/Dashboard.jsx | ✅ | New: self-service dashboard with attendance strip, leave balance, payslips, recent leave/expenses, pending tasks |
+| Employee/Payslips.jsx | ✅ | New: employee's own payslip list with download link |
+| Employee/Leave.jsx | ✅ | New: leave balance, apply form, leave history |
+| Employee/Attendance.jsx | ✅ | New: monthly attendance grid with stats |
+| EmployeePortalController | ✅ | New controller: payslips, leave, storeLeave, attendance |
+| Employee photo upload | ✅ | Photo tab in Show.jsx; EmployeeAccountController handles upload to storage/photos |
+| Employee account management | ✅ | Create user account, link existing, reset password, unlink account from Show.jsx |
+| Button asChild crash | ✅ | Fixed: when asChild=true, pass children directly to Slot (was passing [false, element] array causing React.Children.only crash) |
+| Expense column names | ✅ | Fixed: `title` → `description`, `category` → `category_id`, employee_id condition uses $user->id |
+| Leave allocation column names | ✅ | Fixed: `days_allocated` → `allocated_days`, `days_used` → `used_days` |
+| leave_types color/max_days | ✅ | Fixed: removed non-existent `color` and `max_days` columns, use `days_per_year`/`pay_status` |
+| DatePicker month/year dropdowns | ✅ | Rebuilt with CalendarCaption using useNavigation() — instant jump to any year 1930–future |
+| Payslip row click URL | ✅ | Fixed: now routes to `/payroll/payslips/{id}/pdf` |
+| Process.jsx runPayroll | ✅ | Fixed: switched from useForm to router.post with explicit data object |
+
+### Performance Management, Recruitment & Compliance (Session 5)
+
+| Area | Status | Detail |
+|------|--------|--------|
+| Performance/Index.jsx | ✅ | Review cycles list with 6 stat cards, create cycle dialog, activate/close/delete actions |
+| Performance/Reviews.jsx | ✅ | Per-cycle reviews table, StarRating component (1-5 interactive stars), self-review + manager-review dialogs |
+| Performance/Goals.jsx | ✅ | Goals CRUD with employee/cycle/status filters, weight/target/achieved fields, DatePicker |
+| PerformanceController | ✅ | storeCycle, activateCycle (creates reviews for all active employees), closeCycle, destroyCycle, reviews, submitSelf/ManagerReview, goals CRUD |
+| Performance migrations | ✅ | performance_cycles, performance_reviews, performance_goals tables |
+| PerformanceCycle/Review/Goal models | ✅ | |
+| Recruitment/Jobs.jsx | ✅ | Job postings with 4 stat cards, search/status filter, create job dialog, publish/close/delete actions |
+| Recruitment/Applications.jsx | ✅ | Pipeline funnel (6 stages with % bars), applications table, add applicant + update stage dialogs |
+| RecruitmentController | ✅ | index, store, publish, close, destroy, applications, storeApplication, updateApplication; auto-fills job when hired ≥ positions |
+| Recruitment migrations | ✅ | job_postings, job_applications tables |
+| JobPosting/JobApplication models | ✅ | |
+| Compliance/Index.jsx | ✅ | 4 registers: Payroll Register, PF Register, PT Register, Attendance Register; month picker, export (print) |
+| ComplianceController | ✅ | payrollRegister, pfRegister, ptRegister, attendanceRegister — all read from payslips/attendance |
+| Ledger reconciliation | ✅ | Was already fully implemented — updated status to reflect complete |
+| Sidebar updates | ✅ | Added Performance (2 items), Recruitment (1 item), Compliance (4 items) nav sections |
+| Routes | ✅ | All performance, recruitment, compliance routes wired in web.php |
+| npm run build | ✅ | Zero errors |
+| php artisan migrate | ✅ | performance + recruitment tables created |
 
 ---
 
@@ -438,3 +479,12 @@ Remaining future HR slices: attendance/leave policy engine, payroll component en
 | **Integrations** | ✅ | **15 integrations with real test-connection API calls** |
 | **Purchase Orders** | ✅ | **Full edit (header + items), date-range filters, total value stat** |
 | **Salary Structures** | ✅ | **Dynamic component builder (earnings/deductions), JSON stored** |
+| **Employee Self-Service Portal** | ✅ | **Dashboard, Payslips, Leave, Attendance for employee role** |
+| **Employee Photo & Account Mgmt** | ✅ | **Photo upload, create/link/unlink user accounts from HR dossier** |
+| **Button asChild fix** | ✅ | **Radix Slot single-child constraint — children passed directly when asChild=true** |
+| **DB column name fixes** | ✅ | **expenses.title→description, leave_allocations.days_allocated→allocated_days, leave_types** |
+| **Payroll Component Engine** | ✅ | **runPayroll() reads SalaryStructure.components JSON, computes LOP from attendance, stores earnings/deductions breakdown** |
+| **Performance Management** | ✅ | **3 pages (Cycles, Reviews, Goals) + controller + models + migration** |
+| **Recruitment Module** | ✅ | **2 pages (Jobs, Applications pipeline) + controller + models + migration** |
+| **Compliance Reports** | ✅ | **4 registers (Payroll, PF, PT, Attendance) in single controller + page** |
+| **Ledger Reconciliation** | ✅ | **Fully functional — select bank account, tick unreconciled txns, mark reconciled** |

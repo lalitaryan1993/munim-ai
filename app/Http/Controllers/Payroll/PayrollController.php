@@ -178,20 +178,73 @@ class PayrollController extends Controller
 
         $totalGross = 0;
         $totalNet   = 0;
+        $workingDays = (int) $monthCarbon->copy()->endOfMonth()->day;
+        $periodStart = $monthCarbon->copy()->startOfMonth()->toDateString();
+        $periodEnd   = $monthCarbon->copy()->endOfMonth()->toDateString();
 
         foreach ($query->with('salaryStructure')->get() as $employee) {
-            $gross = $employee->basic_salary ?? 0;
-            $deductions = 0;
+            $basic = (float) ($employee->basic_salary ?? 0);
+            $components = $employee->salaryStructure?->components ?? [];
 
-            // PF deduction (12% of basic)
-            $pf = round($gross * 0.12, 2);
-            $deductions += $pf;
+            // Build earnings from salary structure
+            $earningsBreakdown  = [];
+            $deductionsBreakdown = [];
+            $grossEarnings = $basic;
+            $totalDeductions = 0;
+            $pf = 0; $pt = 0; $tds = 0; $hra = 0; $bonus = 0;
 
-            // Professional Tax (flat 200 for > 10000)
-            $pt = $gross > 10000 ? 200 : 0;
-            $deductions += $pt;
+            // Process active earnings components
+            foreach ($components as $comp) {
+                if (! ($comp['is_active'] ?? true)) continue;
+                $amount = $comp['calc_type'] === 'percentage'
+                    ? round($basic * $comp['value'] / 100, 2)
+                    : (float) $comp['value'];
 
-            $net = $gross - $deductions;
+                if ($comp['type'] === 'earning') {
+                    $earningsBreakdown[] = ['name' => $comp['name'], 'amount' => $amount];
+                    $grossEarnings += $amount;
+                    if (stripos($comp['name'], 'hra') !== false)   $hra   = $amount;
+                    if (stripos($comp['name'], 'bonus') !== false) $bonus = $amount;
+                }
+            }
+
+            // Attendance-based LOP
+            $presentDays = \App\Models\Attendance::where('employee_id', $employee->id)
+                ->forMonth($data['month'])
+                ->whereIn('status', ['present', 'late', 'half_day', 'wfh', 'on_duty'])
+                ->count();
+            $lopDays = max(0, $workingDays - $presentDays);
+            $lopDeduction = $lopDays > 0 ? round(($grossEarnings / $workingDays) * $lopDays, 2) : 0;
+            $grossAfterLop = $grossEarnings - $lopDeduction;
+
+            // Process deduction components from salary structure
+            foreach ($components as $comp) {
+                if (! ($comp['is_active'] ?? true)) continue;
+                if ($comp['type'] !== 'deduction') continue;
+
+                $amount = $comp['calc_type'] === 'percentage'
+                    ? round($basic * $comp['value'] / 100, 2)
+                    : (float) $comp['value'];
+
+                $name = strtolower($comp['name']);
+                if (str_contains($name, 'pf') || str_contains($name, 'provident')) $pf = $amount;
+                elseif (str_contains($name, 'professional') || $name === 'pt')     $pt = $amount;
+                elseif (str_contains($name, 'tds') || str_contains($name, 'tax deducted')) $tds = $amount;
+                else $deductionsBreakdown[] = ['name' => $comp['name'], 'amount' => $amount];
+
+                $totalDeductions += $amount;
+            }
+
+            // Fallback defaults if no structure deductions defined
+            if ($pf === 0) { $pf = round($basic * 0.12, 2); $totalDeductions += $pf; }
+            if ($pt === 0 && $grossAfterLop > 10000) { $pt = 200; $totalDeductions += $pt; }
+
+            if ($lopDeduction > 0) {
+                $deductionsBreakdown[] = ['name' => 'Loss of Pay (' . $lopDays . ' days)', 'amount' => $lopDeduction];
+                $totalDeductions += $lopDeduction;
+            }
+
+            $netPay = max(0, $grossAfterLop - $totalDeductions + $lopDeduction);
 
             Payslip::create([
                 'payroll_run_id'   => $run->id,
@@ -199,21 +252,27 @@ class PayrollController extends Controller
                 'company_id'       => $companyId,
                 'payslip_number'   => 'PS-' . $data['month'] . '-' . $employee->id,
                 'month'            => $data['month'],
-                'pay_period_start' => $monthCarbon->startOfMonth()->toDateString(),
-                'pay_period_end'   => $monthCarbon->copy()->endOfMonth()->toDateString(),
-                'working_days'     => (int) $monthCarbon->copy()->endOfMonth()->day,
-                'present_days'     => (int) $monthCarbon->copy()->endOfMonth()->day,
-                'basic_salary'     => $gross,
-                'gross_earnings'   => $gross,
-                'total_deductions' => $deductions,
-                'net_pay'          => $net,
+                'pay_period_start' => $periodStart,
+                'pay_period_end'   => $periodEnd,
+                'working_days'     => $workingDays,
+                'present_days'     => $presentDays,
+                'lop_days'         => $lopDays,
+                'basic_salary'     => $basic,
+                'hra'              => $hra,
+                'bonus'            => $bonus,
+                'gross_earnings'   => $grossEarnings,
+                'total_deductions' => $totalDeductions,
+                'net_pay'          => $netPay,
                 'employee_pf'      => $pf,
                 'professional_tax' => $pt,
+                'tds'              => $tds,
+                'earnings'         => $earningsBreakdown,
+                'deductions'       => $deductionsBreakdown,
                 'status'           => 'generated',
             ]);
 
-            $totalGross += $gross;
-            $totalNet   += $net;
+            $totalGross += $grossEarnings;
+            $totalNet   += $netPay;
         }
 
         $run->update([

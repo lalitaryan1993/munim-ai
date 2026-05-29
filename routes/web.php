@@ -33,6 +33,9 @@ use App\Http\Controllers\AI\AIAssistantController;
 use App\Http\Controllers\Approvals\ApprovalController;
 use App\Http\Controllers\Installer\InstallerController;
 use App\Http\Controllers\Employee\EmployeePortalController;
+use App\Http\Controllers\Performance\PerformanceController;
+use App\Http\Controllers\Recruitment\RecruitmentController;
+use App\Http\Controllers\Compliance\ComplianceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -396,6 +399,51 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/',                    [ApprovalController::class, 'index'])->name('index');
         Route::post('/{approval}/approve', [ApprovalController::class, 'approve'])->name('approve');
         Route::post('/{approval}/reject',  [ApprovalController::class, 'reject'])->name('reject');
+    });
+
+    /*
+    |----------------------------------------------------------------------
+    | PERFORMANCE MANAGEMENT  —  requires: payroll.view
+    |----------------------------------------------------------------------
+    */
+    Route::prefix('performance')->name('performance.')->middleware('can:payroll.view')->group(function () {
+        Route::get('/',                              [PerformanceController::class, 'index'])->name('index');
+        Route::post('/cycles',                       [PerformanceController::class, 'storeCycle'])->name('cycles.store');
+        Route::post('/cycles/{cycle}/activate',      [PerformanceController::class, 'activateCycle'])->name('cycles.activate');
+        Route::post('/cycles/{cycle}/close',         [PerformanceController::class, 'closeCycle'])->name('cycles.close');
+        Route::delete('/cycles/{cycle}',             [PerformanceController::class, 'destroyCycle'])->name('cycles.destroy');
+        Route::get('/cycles/{cycle}/reviews',        [PerformanceController::class, 'reviews'])->name('reviews');
+        Route::post('/reviews/{review}/self',        [PerformanceController::class, 'submitSelfReview'])->name('reviews.self');
+        Route::post('/reviews/{review}/manager',     [PerformanceController::class, 'submitManagerReview'])->name('reviews.manager');
+        Route::get('/goals',                         [PerformanceController::class, 'goals'])->name('goals');
+        Route::post('/goals',                        [PerformanceController::class, 'storeGoal'])->name('goals.store');
+        Route::put('/goals/{goal}',                  [PerformanceController::class, 'updateGoal'])->name('goals.update');
+        Route::delete('/goals/{goal}',               [PerformanceController::class, 'destroyGoal'])->name('goals.destroy');
+    });
+
+    /*
+    |----------------------------------------------------------------------
+    | RECRUITMENT  —  requires: payroll.view
+    |----------------------------------------------------------------------
+    */
+    Route::prefix('recruitment')->name('recruitment.')->middleware('can:payroll.view')->group(function () {
+        Route::get('/jobs',                                         [RecruitmentController::class, 'index'])->name('jobs');
+        Route::post('/jobs',                                        [RecruitmentController::class, 'store'])->name('jobs.store');
+        Route::post('/jobs/{job}/publish',                          [RecruitmentController::class, 'publish'])->name('jobs.publish');
+        Route::post('/jobs/{job}/close',                            [RecruitmentController::class, 'close'])->name('jobs.close');
+        Route::delete('/jobs/{job}',                                [RecruitmentController::class, 'destroy'])->name('jobs.destroy');
+        Route::get('/jobs/{job}/applications',                      [RecruitmentController::class, 'applications'])->name('applications');
+        Route::post('/jobs/{job}/applications',                     [RecruitmentController::class, 'storeApplication'])->name('applications.store');
+        Route::put('/applications/{application}',                   [RecruitmentController::class, 'updateApplication'])->name('applications.update');
+    });
+
+    /*
+    |----------------------------------------------------------------------
+    | COMPLIANCE REPORTS  —  requires: payroll.view
+    |----------------------------------------------------------------------
+    */
+    Route::prefix('compliance')->name('compliance.')->middleware('can:payroll.view')->group(function () {
+        Route::get('/', [ComplianceController::class, 'index'])->name('index');
     });
 
     /*
