@@ -33,6 +33,7 @@ use App\Http\Controllers\AI\AIAssistantController;
 use App\Http\Controllers\Approvals\ApprovalController;
 use App\Http\Controllers\Installer\InstallerController;
 use App\Http\Controllers\Employee\EmployeePortalController;
+use App\Http\Controllers\Notifications\NotificationsController;
 use App\Http\Controllers\Performance\PerformanceController;
 use App\Http\Controllers\Recruitment\RecruitmentController;
 use App\Http\Controllers\Compliance\ComplianceController;
@@ -392,6 +393,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     /*
     |----------------------------------------------------------------------
+    | NOTIFICATIONS  —  accessible to all authenticated users
+    |----------------------------------------------------------------------
+    */
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/',                              [NotificationsController::class, 'index'])->name('index');
+        Route::post('/{notification}/read',          [NotificationsController::class, 'markRead'])->name('read');
+        Route::post('/mark-all-read',                [NotificationsController::class, 'markAllRead'])->name('mark-all-read');
+    });
+
+    /*
+    |----------------------------------------------------------------------
     | APPROVALS  —  accessible to all authenticated users
     |----------------------------------------------------------------------
     */
@@ -477,13 +489,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/permissions/matrix',           [PermissionController::class, 'syncMatrix'])->name('permissions.sync-matrix')->middleware('can:settings.manage_roles');
 
         // Notifications, Integrations, Audit, Backup — settings.view is enough
-        Route::get('/notifications',         [SettingsController::class, 'notifications'])->name('notifications');
-        Route::put('/notifications',         [SettingsController::class, 'updateNotifications'])->name('notifications.update');
+        Route::get('/notifications',            [SettingsController::class, 'notifications'])->name('notifications');
+        Route::put('/notifications',            [SettingsController::class, 'updateNotifications'])->name('notifications.update');
+        Route::post('/notifications/test-email',[SettingsController::class, 'sendTestEmail'])->name('notifications.test-email');
         Route::get('/integrations',          [SettingsController::class, 'integrations'])->name('integrations');
         Route::put('/integrations/{key}',    [SettingsController::class, 'updateIntegration'])->name('integrations.update');
         Route::post('/integrations/{key}/test', [SettingsController::class, 'testIntegration'])->name('integrations.test');
         Route::get('/audit',                 [SettingsController::class, 'audit'])->name('audit');
         Route::get('/backup',                [SettingsController::class, 'backup'])->name('backup');
         Route::post('/backup/run',           [SettingsController::class, 'runBackup'])->name('backup.run');
+        Route::get('/backup/download/{filename}', [SettingsController::class, 'downloadBackup'])->name('backup.download')->where('filename', '[a-zA-Z0-9_\-\.]+');
     });
 });

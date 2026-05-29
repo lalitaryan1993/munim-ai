@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
+use App\Mail\TestNotification;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class SettingsController extends Controller
@@ -65,6 +68,8 @@ class SettingsController extends Controller
     {
         return Inertia::render('Settings/Notifications', [
             'company' => $request->user()->company,
+            'mailConfigured' => ! empty(config('mail.mailers.smtp.host'))
+                && config('mail.default') !== 'log',
         ]);
     }
 
@@ -165,16 +170,10 @@ class SettingsController extends Controller
         ]);
     }
 
-    public function backup(Request $request)
-    {
-        return Inertia::render('Settings/Backup', [
-            'company' => $request->user()->company,
-        ]);
-    }
-
     public function updateNotifications(Request $request)
     {
         $data = $request->validate([
+            'notification_email' => 'nullable|email|max:255',
             'invoice_created'    => 'boolean',
             'invoice_overdue'    => 'boolean',
             'payment_received'   => 'boolean',
@@ -191,8 +190,86 @@ class SettingsController extends Controller
         return back()->with('success', 'Notification preferences saved.');
     }
 
+    public function sendTestEmail(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        try {
+            Mail::to($request->email)
+                ->send(new TestNotification($request->user()->company->name ?? 'AI-FMS'));
+
+            return back()->with('success', 'Test email sent to ' . $request->email . '. Check your inbox (or logs if SMTP is not configured).');
+        } catch (\Throwable $e) {
+            return back()->withErrors(['email' => 'Failed to send: ' . $e->getMessage()]);
+        }
+    }
+
+    public function backup(Request $request)
+    {
+        $files = collect(Storage::files('backups'))
+            ->filter(fn ($f) => str_ends_with($f, '.sql'))
+            ->map(fn ($f) => [
+                'name'       => basename($f),
+                'size'       => Storage::size($f),
+                'created_at' => date('Y-m-d H:i:s', Storage::lastModified($f)),
+                'path'       => $f,
+            ])
+            ->sortByDesc('created_at')
+            ->values()
+            ->all();
+
+        return Inertia::render('Settings/Backup', [
+            'company' => $request->user()->company,
+            'backups' => $files,
+        ]);
+    }
+
     public function runBackup()
     {
-        return back()->with('success', 'Backup initiated. You will be notified when it completes.');
+        $db     = config('database.connections.mysql');
+        $host   = $db['host']     ?? '127.0.0.1';
+        $port   = $db['port']     ?? '3306';
+        $name   = $db['database'] ?? '';
+        $user   = $db['username'] ?? 'root';
+        $pass   = $db['password'] ?? '';
+
+        if (empty($name)) {
+            return back()->withErrors(['backup' => 'Database name not configured.']);
+        }
+
+        $filename  = 'backup_' . now()->format('Ymd_His') . '.sql';
+        $path      = Storage::path('backups/' . $filename);
+        $dump      = 'C:\\xampp\\mysql\\bin\\mysqldump.exe';
+
+        if (! file_exists($dump)) {
+            // Try PATH
+            $dump = 'mysqldump';
+        }
+
+        $passArg = $pass ? '-p' . escapeshellarg($pass) : '';
+        $cmd = sprintf(
+            '"%s" -h %s -P %s -u %s %s %s > "%s" 2>&1',
+            $dump, $host, $port, escapeshellarg($user), $passArg, escapeshellarg($name), $path
+        );
+
+        exec($cmd, $output, $exitCode);
+
+        if ($exitCode !== 0 || ! file_exists($path) || filesize($path) === 0) {
+            @unlink($path);
+            return back()->withErrors(['backup' => 'Backup failed: ' . implode(' ', $output)]);
+        }
+
+        return back()->with('success', 'Backup created: ' . $filename . ' (' . round(filesize($path) / 1024, 1) . ' KB)');
+    }
+
+    public function downloadBackup(string $filename)
+    {
+        $path = 'backups/' . $filename;
+
+        abort_unless(Storage::exists($path), 404);
+
+        return Storage::download($path, $filename, [
+            'Content-Type' => 'application/sql',
+        ]);
     }
 }

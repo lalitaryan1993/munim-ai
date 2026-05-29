@@ -5,13 +5,15 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { User, Mail, Phone, Building2, Shield } from 'lucide-react'
+import { User, Mail, Phone, Building2, Shield, Lock } from 'lucide-react'
 
 export default function ProfileIndex({ user }) {
     const { data, setData, put, processing, errors, recentlySuccessful } = useForm({
         name:  user.name ?? '',
         phone: user.phone ?? '',
     })
+
+    const pwd = useForm({ current_password: '', password: '', password_confirmation: '' })
 
     const submit = (e) => {
         e.preventDefault()
@@ -107,6 +109,45 @@ export default function ProfileIndex({ user }) {
                                 {recentlySuccessful && (
                                     <span className="text-sm text-green-600 font-medium">Saved!</span>
                                 )}
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
+
+                {/* Change Password */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Lock className="w-4 h-4 text-muted-foreground" /> Change Password
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={e => { e.preventDefault(); pwd.post('/profile/password') }} className="space-y-4">
+                            <div className="space-y-1">
+                                <label className="text-sm font-medium">Current Password</label>
+                                <Input type="password" value={pwd.data.current_password}
+                                    onChange={e => pwd.setData('current_password', e.target.value)}
+                                    autoComplete="current-password" />
+                                {pwd.errors.current_password && <p className="text-xs text-destructive">{pwd.errors.current_password}</p>}
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-1">
+                                    <label className="text-sm font-medium">New Password</label>
+                                    <Input type="password" value={pwd.data.password}
+                                        onChange={e => pwd.setData('password', e.target.value)}
+                                        autoComplete="new-password" />
+                                    {pwd.errors.password && <p className="text-xs text-destructive">{pwd.errors.password}</p>}
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-sm font-medium">Confirm New Password</label>
+                                    <Input type="password" value={pwd.data.password_confirmation}
+                                        onChange={e => pwd.setData('password_confirmation', e.target.value)}
+                                        autoComplete="new-password" />
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3 pt-1">
+                                <Button type="submit" variant="outline" loading={pwd.processing}>Update Password</Button>
+                                {pwd.recentlySuccessful && <span className="text-sm text-green-600 font-medium">Password changed!</span>}
                             </div>
                         </form>
                     </CardContent>
