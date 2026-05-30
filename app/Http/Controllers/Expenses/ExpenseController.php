@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\ExpensePolicy;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -87,6 +88,15 @@ class ExpenseController extends Controller
     public function submit(Request $request, Expense $expense)
     {
         $expense->update(['status' => 'submitted']);
+
+        NotificationService::notifyRole($expense->company_id, ['admin', 'company-owner', 'finance-manager', 'hr-manager'], [
+            'type'         => 'info',
+            'module'       => 'expenses',
+            'title'        => 'Expense Submitted for Approval',
+            'message'      => ($request->user()->name ?? 'An employee') . " submitted expense #{$expense->expense_number} for ₹" . number_format($expense->total_amount, 2) . '.',
+            'action_url'   => '/expenses/approvals',
+            'action_label' => 'Review',
+        ]);
 
         return back()->with('success', 'Expense submitted for approval.');
     }
@@ -190,6 +200,18 @@ class ExpenseController extends Controller
             'approved_by' => $request->user()->id,
             'approved_at' => now(),
         ]);
+
+        if ($expense->submitted_by) {
+            NotificationService::notify($expense->submitted_by, $expense->company_id, [
+                'type'    => 'success',
+                'module'  => 'expenses',
+                'title'   => 'Expense Approved',
+                'message' => "Your expense #{$expense->expense_number} (₹" . number_format($expense->total_amount, 2) . ') has been approved.',
+                'action_url'   => '/expenses/claims',
+                'action_label' => 'View',
+            ]);
+        }
+
         return back()->with('success', 'Expense approved.');
     }
 
@@ -200,6 +222,18 @@ class ExpenseController extends Controller
             'status'           => 'rejected',
             'rejection_reason' => $request->reason,
         ]);
+
+        if ($expense->submitted_by) {
+            NotificationService::notify($expense->submitted_by, $expense->company_id, [
+                'type'    => 'error',
+                'module'  => 'expenses',
+                'title'   => 'Expense Rejected',
+                'message' => "Your expense #{$expense->expense_number} was rejected. Reason: {$request->reason}",
+                'action_url'   => '/expenses/claims',
+                'action_label' => 'View',
+            ]);
+        }
+
         return back()->with('success', 'Expense rejected.');
     }
 

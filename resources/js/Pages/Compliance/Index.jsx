@@ -29,9 +29,12 @@ export default function ComplianceIndex({ report, month, rows, totals, filters }
                         <h1 className="text-2xl font-bold">Compliance Reports</h1>
                         <p className="text-muted-foreground text-sm mt-1">Statutory registers and compliance registers</p>
                     </div>
-                    <Button variant="outline" onClick={() => window.print()}>
-                        <Download className="w-4 h-4 mr-2" /> Export
-                    </Button>
+                    <a
+                        href={`/compliance?report=${report}&month=${month}&format=csv`}
+                        className="inline-flex items-center gap-2 h-9 px-3 rounded-md border border-input bg-background text-sm font-medium hover:bg-muted transition-colors"
+                    >
+                        <Download className="w-4 h-4" /> Export CSV
+                    </a>
                 </div>
 
                 {/* Filters */}

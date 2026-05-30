@@ -10,6 +10,7 @@ use App\Models\LeaveRequest;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
 use App\Models\SalaryStructure;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Carbon\Carbon;
@@ -280,6 +281,15 @@ class PayrollController extends Controller
             'total_gross' => $totalGross,
             'total_net'   => $totalNet,
             'total_deductions' => $totalGross - $totalNet,
+        ]);
+
+        NotificationService::notifyRole($companyId, ['admin', 'company-owner', 'hr-manager', 'finance-manager'], [
+            'type'         => 'success',
+            'module'       => 'payroll',
+            'title'        => "Payroll Processed — {$data['month']}",
+            'message'      => "Payroll run completed. Gross: ₹" . number_format($totalGross, 2) . " · Net: ₹" . number_format($totalNet, 2) . '.',
+            'action_url'   => '/payroll/payslips',
+            'action_label' => 'View Payslips',
         ]);
 
         return redirect()->route('payroll.payslips')->with('success', 'Payroll processed successfully.');

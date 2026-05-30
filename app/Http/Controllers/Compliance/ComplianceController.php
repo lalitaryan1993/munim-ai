@@ -14,7 +14,7 @@ class ComplianceController extends Controller
     public function index(Request $request)
     {
         $companyId = $request->user()->company_id;
-        $month = $request->month ?? now()->format('Y-m');
+        $month  = $request->month  ?? now()->format('Y-m');
         $report = $request->report ?? 'payroll';
 
         $data = match ($report) {
@@ -24,6 +24,10 @@ class ComplianceController extends Controller
             default      => $this->payrollRegister($companyId, $month),
         };
 
+        if ($request->format === 'csv') {
+            return $this->downloadCsv($report, $month, $data['rows']);
+        }
+
         return Inertia::render('Compliance/Index', [
             'report'  => $report,
             'month'   => $month,
@@ -31,6 +35,27 @@ class ComplianceController extends Controller
             'totals'  => $data['totals'],
             'filters' => $request->only(['month', 'report']),
         ]);
+    }
+
+    private function downloadCsv(string $report, string $month, array $rows): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $filename = "{$report}-register-{$month}.csv";
+
+        $headers = match ($report) {
+            'pf'         => ['Emp Code', 'Name', 'Basic', 'Gross', 'Employee PF', 'Employer PF', 'Total PF'],
+            'pt'         => ['Emp Code', 'Name', 'Gross', 'Professional Tax'],
+            'attendance' => ['Emp Code', 'Name', 'Present', 'Absent', 'Leave', 'Holiday'],
+            default      => ['Emp Code', 'Name', 'Working Days', 'Present', 'LOP', 'Basic', 'HRA', 'Gross', 'PF', 'PT', 'TDS', 'Total Deductions', 'Net Pay'],
+        };
+
+        return response()->streamDownload(function () use ($rows, $headers) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, $headers);
+            foreach ($rows as $row) {
+                fputcsv($out, array_values($row));
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv']);
     }
 
     private function payrollRegister(string $companyId, string $month): array

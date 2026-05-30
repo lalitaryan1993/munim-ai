@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Invoicing;
 
 use App\Http\Controllers\Controller;
+use App\Mail\InvoiceMail;
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Customer;
@@ -11,9 +13,11 @@ use App\Models\TaxRate;
 use App\Models\Account;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
+use App\Services\NotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
@@ -320,9 +324,32 @@ class InvoiceController extends Controller
 
     public function send(Request $request, Invoice $invoice)
     {
+        abort_unless($invoice->company_id === $request->user()->company_id, 403);
+
+        $invoice->load(['items', 'party']);
+        $company       = Company::find($invoice->company_id);
+        $customerEmail = $invoice->party?->email;
+
+        if ($customerEmail) {
+            try {
+                Mail::to($customerEmail)->send(new InvoiceMail($invoice, $company));
+            } catch (\Throwable $e) {
+                \Log::warning('Invoice email failed: ' . $e->getMessage());
+            }
+        }
+
         $invoice->update(['status' => 'sent', 'sent_at' => now()]);
-        // Send email logic
-        return back()->with('success', 'Invoice sent successfully.');
+
+        NotificationService::notifyRole($invoice->company_id, ['admin', 'company-owner', 'finance-manager'], [
+            'type'   => 'success',
+            'module' => 'invoicing',
+            'title'  => "Invoice #{$invoice->invoice_number} Sent",
+            'message' => 'Sent to ' . ($customerEmail ?? $invoice->party?->name ?? 'customer') . '.',
+            'action_url'   => "/invoicing/sales/{$invoice->id}",
+            'action_label' => 'View Invoice',
+        ]);
+
+        return back()->with('success', 'Invoice sent' . ($customerEmail ? ' to ' . $customerEmail : '') . ' successfully.');
     }
 
     public function pdf(Invoice $invoice)
