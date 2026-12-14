@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 export default function Requirements({ requirements, allMet }) {
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center p-4">
-            <Head title="Requirements — AI-FMS" />
+            <Head title="Requirements — Munim AI" />
 
             <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8">
                 <StepIndicator step={1} />

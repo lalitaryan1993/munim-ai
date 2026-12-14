@@ -19,7 +19,7 @@ export default function Login({ errors = {} }) {
 
     return (
         <>
-            <Head title="Sign In — AI-FMS" />
+            <Head title="Sign In — Munim AI" />
             <div className="min-h-screen flex">
                 {/* Left Panel */}
                 <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-green-600 via-emerald-700 to-teal-800 flex-col justify-between p-12 text-white">
@@ -27,7 +27,7 @@ export default function Login({ errors = {} }) {
                         <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
                             <TrendingUp className="w-6 h-6" />
                         </div>
-                        <span className="text-xl font-bold tracking-tight">AI-FMS</span>
+                        <span className="text-xl font-bold tracking-tight">Munim AI</span>
                     </div>
                     <div>
                         <h1 className="text-4xl font-bold leading-tight mb-4">
@@ -49,7 +49,7 @@ export default function Login({ errors = {} }) {
                             ))}
                         </div>
                     </div>
-                    <p className="text-green-300 text-sm">© 2024 AI-FMS. Enterprise Edition.</p>
+                    <p className="text-green-300 text-sm">© 2026 Munim AI · Finance &amp; HR for Indian businesses</p>
                 </div>
 
                 {/* Right Panel */}
@@ -60,7 +60,7 @@ export default function Login({ errors = {} }) {
                                 <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
                                     <TrendingUp className="w-6 h-6 text-primary-foreground" />
                                 </div>
-                                <span className="text-2xl font-bold">AI-FMS</span>
+                                <span className="text-2xl font-bold">Munim AI</span>
                             </div>
                             <h2 className="text-3xl font-bold text-foreground">Welcome back</h2>
                             <p className="mt-2 text-muted-foreground">Sign in to your account to continue</p>

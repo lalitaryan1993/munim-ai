@@ -3,14 +3,14 @@ import { Head, Link } from '@inertiajs/react';
 export default function Welcome({ appVersion }) {
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center p-4">
-            <Head title="Install AI-FMS" />
+            <Head title="Install Munim AI" />
 
             <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8 text-center">
                 <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
                     <span className="text-white text-2xl font-bold">AI</span>
                 </div>
 
-                <h1 className="text-3xl font-bold text-gray-900">AI-FMS Installer</h1>
+                <h1 className="text-3xl font-bold text-gray-900">Munim AI Installer</h1>
                 <p className="text-gray-500 mt-2">Version {appVersion}</p>
 
                 <p className="text-gray-600 mt-6 leading-relaxed">

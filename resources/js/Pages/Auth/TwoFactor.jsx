@@ -13,7 +13,7 @@ export default function TwoFactor({ errors = {} }) {
 
     return (
         <>
-            <Head title="Two-Factor Authentication — AI-FMS" />
+            <Head title="Two-Factor Authentication — Munim AI" />
             <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4">
                 <div className="w-full max-w-sm">
                     <div className="text-center mb-8">
@@ -21,7 +21,7 @@ export default function TwoFactor({ errors = {} }) {
                             <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
                                 <TrendingUp className="w-6 h-6 text-primary-foreground" />
                             </div>
-                            <span className="text-2xl font-bold">AI-FMS</span>
+                            <span className="text-2xl font-bold">Munim AI</span>
                         </div>
                         <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                             <Shield className="w-8 h-8 text-primary" />

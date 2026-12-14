@@ -12,7 +12,7 @@ class TestNotification extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: '[' . $this->companyName . '] Test Notification from AI-FMS');
+        return new Envelope(subject: '[' . $this->companyName . '] Test Notification from Munim AI');
     }
 
     public function content(): Content

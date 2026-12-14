@@ -16,9 +16,9 @@
     <div class="card">
         <p class="badge">✓ Test Successful</p>
         <h1 style="margin-top:16px;">Notification email is working</h1>
-        <p>This is a test email from <strong>{{ $companyName }}</strong> via AI-FMS.</p>
+        <p>This is a test email from <strong>{{ $companyName }}</strong> via Munim AI.</p>
         <p>Your email notifications are correctly configured. You will receive alerts for the events you have enabled in your Notification Settings.</p>
-        <div class="footer">AI-FMS · Financial Management System</div>
+        <div class="footer">Munim AI · Financial Management System</div>
     </div>
 </body>
 </html>

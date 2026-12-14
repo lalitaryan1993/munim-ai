@@ -457,7 +457,7 @@ function BillingTab() {
                     <div>
                         <p className="text-sm font-medium">Self-Hosted — No Billing Required</p>
                         <p className="text-sm text-muted-foreground mt-1">
-                            AI-FMS is open-source and self-hosted. There are no subscription fees.
+                            Munim AI is open-source and self-hosted. There are no subscription fees.
                             The only paid component is the optional OpenAI API key for AI features.
                         </p>
                     </div>

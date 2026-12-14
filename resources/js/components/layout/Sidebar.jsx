@@ -344,12 +344,12 @@ export default function Sidebar({ collapsed, onToggle }) {
                     collapsed ? 'justify-center' : 'gap-3',
                 )}>
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-600 text-white font-bold text-sm">
-                        FMS
+                        MA
                     </div>
                     {!collapsed && (
                         <div>
-                            <p className="text-sm font-bold text-sidebar-foreground">AI-FMS</p>
-                            <p className="text-[10px] text-sidebar-foreground/50">Enterprise Finance</p>
+                            <p className="text-sm font-bold text-sidebar-foreground">Munim AI</p>
+                            <p className="text-[10px] text-sidebar-foreground/50">Finance &amp; HR</p>
                         </div>
                     )}
                 </div>

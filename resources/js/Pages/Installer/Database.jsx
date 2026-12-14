@@ -16,7 +16,7 @@ export default function Database({ env }) {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center p-4">
-            <Head title="Database — AI-FMS" />
+            <Head title="Database — Munim AI" />
 
             <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8">
                 <StepIndicator step={1} />

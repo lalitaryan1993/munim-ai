@@ -21,7 +21,7 @@ export default function Register({ errors = {} }) {
 
     return (
         <>
-            <Head title="Create Account — AI-FMS" />
+            <Head title="Create Account — Munim AI" />
             <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4">
                 <div className="w-full max-w-lg">
                     <div className="text-center mb-8">
@@ -29,7 +29,7 @@ export default function Register({ errors = {} }) {
                             <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
                                 <TrendingUp className="w-6 h-6 text-primary-foreground" />
                             </div>
-                            <span className="text-2xl font-bold">AI-FMS</span>
+                            <span className="text-2xl font-bold">Munim AI</span>
                         </div>
                         <h2 className="text-3xl font-bold">Create your account</h2>
                         <p className="text-muted-foreground mt-2">Start your free enterprise trial</p>

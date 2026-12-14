@@ -24,7 +24,7 @@ export default function Complete({ ready }) {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center p-4">
-            <Head title="Complete Setup — AI-FMS" />
+            <Head title="Complete Setup — Munim AI" />
 
             <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8 text-center">
                 <StepIndicator step={3} />
@@ -73,7 +73,7 @@ export default function Complete({ ready }) {
                                     <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                                     Installing...
                                 </span>
-                            ) : 'Install AI-FMS →'}
+                            ) : 'Install Munim AI →'}
                         </button>
                     </>
                 )}

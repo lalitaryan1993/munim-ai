@@ -225,7 +225,7 @@ export default function Error({ status }) {
 
                 {/* Footer */}
                 <p className="absolute bottom-6 text-[11px] text-muted-foreground/40 select-none">
-                    AI-FMS &mdash; Enterprise Finance &amp; HR
+                    Munim AI &mdash; Enterprise Finance &amp; HR
                 </p>
             </div>
         </>

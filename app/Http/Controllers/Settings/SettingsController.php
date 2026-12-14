@@ -196,7 +196,7 @@ class SettingsController extends Controller
 
         try {
             Mail::to($request->email)
-                ->send(new TestNotification($request->user()->company->name ?? 'AI-FMS'));
+                ->send(new TestNotification($request->user()->company->name ?? 'Munim AI'));
 
             return back()->with('success', 'Test email sent to ' . $request->email . '. Check your inbox (or logs if SMTP is not configured).');
         } catch (\Throwable $e) {

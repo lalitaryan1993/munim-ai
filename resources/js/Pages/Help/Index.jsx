@@ -23,7 +23,7 @@ const faqs = [
             },
             {
                 q: 'What roles are available?',
-                a: 'AI-FMS includes 12 pre-built roles: Super Admin, Company Owner, Admin, Finance Manager, Accountant, Auditor, HR Manager, Branch Manager, Tax Consultant, Employee, Vendor, and Customer. Each role has specific permissions.',
+                a: 'Munim AI includes 12 pre-built roles: Super Admin, Company Owner, Admin, Finance Manager, Accountant, Auditor, HR Manager, Branch Manager, Tax Consultant, Employee, Vendor, and Customer. Each role has specific permissions.',
             },
         ],
     },
@@ -69,7 +69,7 @@ const faqs = [
         items: [
             {
                 q: 'What financial reports are available?',
-                a: 'AI-FMS generates Profit & Loss, Balance Sheet, Cash Flow statements, Trial Balance, and General Ledger reports. All can be exported to Excel.',
+                a: 'Munim AI generates Profit & Loss, Balance Sheet, Cash Flow statements, Trial Balance, and General Ledger reports. All can be exported to Excel.',
             },
             {
                 q: 'How does the AI Assistant work?',
@@ -95,7 +95,7 @@ const faqs = [
             },
             {
                 q: 'Is data isolated between companies?',
-                a: 'Yes. AI-FMS is multi-tenant — all financial data, employees, and settings are scoped to the company. Users can only see data belonging to their assigned company.',
+                a: 'Yes. Munim AI is multi-tenant — all financial data, employees, and settings are scoped to the company. Users can only see data belonging to their assigned company.',
             },
         ],
     },
