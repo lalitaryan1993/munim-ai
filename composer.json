@@ -1,9 +1,12 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "lalitaryan1993/munim-ai",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Open-source finance and HR ERP for Indian SMEs: accounting, GST invoicing, payroll, HRIS and an AI finance assistant. Laravel + React.",
+    "homepage": "https://munim.lalitaryan.com",
+    "keywords": ["erp", "accounting", "gst", "payroll", "hrms", "invoicing", "india", "laravel", "react", "inertiajs"],
+    "authors": [{"name": "Lalit Aryan", "homepage": "https://lalitaryan.com"}],
+    "support": {"issues": "https://github.com/lalitaryan1993/munim-ai/issues", "source": "https://github.com/lalitaryan1993/munim-ai"},
     "license": "MIT",
     "require": {
         "php": "^8.3",

@@ -10,6 +10,8 @@ Accounting, GST/TDS invoicing, payroll, HRIS, banking and an AI finance assistan
 [![Live demo](https://img.shields.io/badge/Live_demo-munim.lalitaryan.com-16a34a?style=for-the-badge)](https://munim.lalitaryan.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e?style=for-the-badge)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/lalitaryan1993/munim-ai?style=for-the-badge&color=f59e0b)](https://github.com/lalitaryan1993/munim-ai/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/lalitaryan1993/munim-ai/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/lalitaryan1993/munim-ai/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/lalitaryan1993/munim-ai?style=for-the-badge&color=2563eb)](https://github.com/lalitaryan1993/munim-ai/releases)
 
 [![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php&logoColor=white)](https://php.net)
@@ -191,7 +193,7 @@ Yes. The project started as AI-FMS and was renamed Munim AI in December 2026. Th
 
 ## Contributing
 
-Issues and pull requests are welcome. If you find a bug, open an issue with the steps to reproduce it. If Munim AI saves you time, **[give it a ⭐ star](https://github.com/lalitaryan1993/munim-ai/stargazers)** so other businesses and developers can find it.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to set up the project and send your first pull request, and see [CHANGELOG.md](CHANGELOG.md) for what changed in each release. Found a security problem? Report it privately as explained in [SECURITY.md](SECURITY.md). If Munim AI saves you time, **[give it a ⭐ star](https://github.com/lalitaryan1993/munim-ai/stargazers)** so other businesses and developers can find it.
 
 ## Author
 

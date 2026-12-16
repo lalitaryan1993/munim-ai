@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an idea for Munim AI
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which business problem does it solve?
+      placeholder: A small shop needs to see pending credit (udhaar) per customer at a glance.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Munim AI to do?
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else?
+      description: Screenshots of how other software does it, links, or examples.
