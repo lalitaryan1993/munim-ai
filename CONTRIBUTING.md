@@ -48,4 +48,4 @@ composer dev
 
 ## Code of conduct
 
-Be kind and respectful. Disagree with ideas, not people.
+Be kind and respectful. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
